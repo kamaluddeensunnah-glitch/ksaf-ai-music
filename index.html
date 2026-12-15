@@ -1,0 +1,196 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KSAF AI MUSIC</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#0b0b12;color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ padding:22px 18px;background:#14131e;
+ display:flex;justify-content:space-between;
+ align-items:center;border-bottom:1px solid #292536;
+}
+.logo{font-size:23px;font-weight:bold;color:#bd83ff}
+.logo span{color:white}
+.profile{background:#7029c5;padding:10px 13px;border-radius:50%}
+main{padding:20px;max-width:650px;margin:auto}
+h1{font-size:27px;margin-bottom:8px}
+.sub{color:#aaa;font-size:14px}
+.card{
+ background:#171522;border:1px solid #30283e;
+ padding:18px;border-radius:17px;margin-top:20px;
+}
+h3{margin-top:0}
+textarea{
+ width:100%;height:115px;background:#0e0d16;
+ border:1px solid #41364f;border-radius:12px;
+ padding:14px;color:white;font-size:15px;resize:vertical;
+}
+select{
+ width:100%;padding:14px;background:#0e0d16;
+ color:white;border:1px solid #41364f;
+ border-radius:10px;margin-top:10px;
+}
+button{
+ border:0;border-radius:12px;padding:14px;
+ font-size:15px;font-weight:bold;cursor:pointer;
+}
+.generate{
+ width:100%;margin-top:18px;
+ color:white;background:linear-gradient(90deg,#7029c5,#bd55ff);
+}
+.record{
+ background:#29213a;color:white;width:100%;
+ border:1px solid #8850b8;
+}
+.recording{background:#a82c4b}
+.small{font-size:12px;color:#aaa;margin-top:12px}
+.menu{display:flex;gap:10px;margin-top:20px}
+.menu button{flex:1;background:#201b2c;color:white}
+.song{
+ padding:14px;background:#211b30;
+ border-radius:12px;margin-top:12px;
+}
+.song p{color:#aaa;font-size:13px}
+footer{text-align:center;color:#777;padding:30px;font-size:12px}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">KSAF <span>AI MUSIC</span></div>
+ <div class="profile">K</div>
+</header>
+
+<main>
+ <h1>Create Your Music 🎵</h1>
+ <p class="sub">Turn your ideas and voice into amazing music.</p>
+
+ <div class="card">
+  <h3>✍️ Describe Your Song</h3>
+  <textarea id="prompt" placeholder="Describe the song you want... Example: Create a Hausa Afrobeat song for FC Lucky Star Faska with energetic male vocals."></textarea>
+
+  <h3 style="margin-top:22px">🎼 Music Style</h3>
+  <select id="style">
+   <option>Afrobeat</option>
+   <option>Hip-Hop</option>
+   <option>Afropop</option>
+   <option>Amapiano</option>
+   <option>R&B</option>
+   <option>Gospel</option>
+   <option>Reggae</option>
+   <option>Hausa Traditional</option>
+   <option>Pop</option>
+  </select>
+
+  <h3 style="margin-top:22px">🎤 Voice Type</h3>
+  <select id="voice">
+   <option>Male Voice</option>
+   <option>Female Voice</option>
+   <option>Duet</option>
+  </select>
+
+  <h3 style="margin-top:22px">🎙️ Record Your Voice</h3>
+  <button class="record" id="recordBtn" onclick="toggleRecording()">● Start Recording</button>
+  <p class="small" id="recordStatus">Record your singing or melody here.</p>
+  <audio id="audioPreview" controls style="width:100%;display:none;margin-top:12px"></audio>
+
+  <button class="generate" onclick="generate()">✨ Generate Music</button>
+  <p class="small" id="message">Your AI music studio is ready.</p>
+ </div>
+
+ <div class="card">
+  <h3>🎧 My Music</h3>
+  <div id="musicList">
+   <p class="sub">Your created songs will appear here.</p>
+  </div>
+ </div>
+
+ <div class="menu">
+  <button onclick="home()">🏠 Home</button>
+  <button onclick="showMusic()">🎵 My Music</button>
+ </div>
+</main>
+
+<footer>
+ KSAF AI MUSIC © 2026<br>
+ Create Music. Share Your Sound.
+</footer>
+
+<script>
+let recorder, chunks=[], recording=false;
+
+async function toggleRecording(){
+ const btn=document.getElementById('recordBtn');
+ const status=document.getElementById('recordStatus');
+
+ if(!recording){
+  try{
+   const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+   chunks=[];
+   recorder=new MediaRecorder(stream);
+   recorder.ondataavailable=e=>chunks.push(e.data);
+   recorder.onstop=()=>{
+    const blob=new Blob(chunks,{type:recorder.mimeType});
+    const url=URL.createObjectURL(blob);
+    const audio=document.getElementById('audioPreview');
+    audio.src=url;
+    audio.style.display='block';
+    status.textContent='Recording ready. You can play it back.';
+    stream.getTracks().forEach(t=>t.stop());
+   };
+   recorder.start();
+   recording=true;
+   btn.textContent='■ Stop Recording';
+   btn.classList.add('recording');
+   status.textContent='Recording in progress...';
+  }catch(e){
+   status.textContent='Microphone permission is required.';
+  }
+ }else{
+  recorder.stop();
+  recording=false;
+  btn.textContent='● Start Recording';
+  btn.classList.remove('recording');
+ }
+}
+
+function generate(){
+ const prompt=document.getElementById('prompt').value.trim();
+ const style=document.getElementById('style').value;
+ const voice=document.getElementById('voice').value;
+ const msg=document.getElementById('message');
+
+ if(!prompt){
+  msg.textContent='Please describe your song first.';
+  return;
+ }
+
+ msg.textContent='Your song idea has been saved in this demo. AI music engine connection is our next step.';
+ const list=document.getElementById('musicList');
+ if(list.querySelector('.sub')) list.innerHTML='';
+ const song=document.createElement('div');
+ song.className='song';
+ const title=document.createElement('strong');
+ title.textContent='🎵 '+style+' Song';
+ const details=document.createElement('p');
+ details.textContent=voice+' • '+prompt;
+ song.append(title,details);
+ list.prepend(song);
+}
+
+function home(){
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+function showMusic(){
+ document.getElementById('musicList').scrollIntoView({behavior:'smooth'});
+}
+</script>
+</body>
+</html>
